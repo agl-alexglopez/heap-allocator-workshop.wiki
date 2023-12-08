@@ -14,7 +14,7 @@ In order to maintain O(lgN) single operations on a binary tree, Red-Black Trees 
 
 Here is a basic tree layout that utilizes a `parent` field. As you read through allocator implementations, you will see that the [`rbtree_stack`](/docs/rbtree_stack.md) and [`rbtree_topdown`](/docs/rbtree_topdown.md) implementations are able to eliminate the need for this `parent` field.
 
-![rbtree-basic](/images/rbtree-basic.png)
+![rbtree-basic](https://github.com/agl-alexglopez/heap-allocator-workshop/blob/main/images/rbtree-basic.png)
 
 ## Inserting
 
