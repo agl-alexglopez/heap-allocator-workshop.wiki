@@ -27,7 +27,7 @@ When we insert a node and have a double red we are most concerned with two cases
 
 Here is an example of a basic color flip we need to perform after inserting the node with the value `105`.
 
-![red-aunt](/images/red-aunt.png)
+![red-aunt](https://github.com/agl-alexglopez/heap-allocator-workshop/blob/main/images/red-aunt.png)
 
 *Pictured Above: A color flip to repair insertion into a Red-Black tree. Note that the root is temporarily colored red in this fixup, but we always recolor the root black as an invariant to satisfy property 2.*
 
@@ -35,7 +35,7 @@ Finally here is a more complex example to show what we do if we encounter a red 
 
 The `*` marks the `current` node under consideration. We define the `parent` and `grandparent` in relation to the `current` node marked with the `*` as we move up the tree.
 
-![insert-cases](/images/insert-cases.png)
+![insert-cases](https://github.com/agl-alexglopez/heap-allocator-workshop/blob/main/images/insert-cases.png)
 
 *Pictured Above: Encountering a red aunt, moving up the tree, then encountering a black aunt. Notice how the entire tree rebalances as we eventually redefine our root.*
 
@@ -43,7 +43,7 @@ The `*` marks the `current` node under consideration. We define the `parent` and
 
 If you are familiar with the delete operation for normal Binary Trees, the operation is similar for Red Black Trees. The initial three cases, in broad terms, for deleting a node are demonstrated below. There are a few more subtleties that can pop up in the bottom case, but you can explore those in the code. Note, the top two cases are occuring somewhere down an arbitrary tree, illustrated by the squiggly line, while the third case shows a complete tree. The blue x indicates the node being deleted, the `*` represents the replacement node, and the second black circle represents the node that we give an *extra black* that it must get rid of as we fix the tree.
 
-![rb-delete-cases](/images/rb-delete-cases.png)
+![rb-delete-cases](https://github.com/agl-alexglopez/heap-allocator-workshop/blob/main/images/rb-delete-cases.png)
 
 *Pictured Above: Three cases for deleting from a Red Black Tree. The top two cases occur somewhere in an arbitrary tree while the bottom case illustrates a complete tree.*
 
@@ -53,7 +53,7 @@ In the third case, when we need to go find an inorder successor for the node bei
 
 The `*` marks the `current` node under consideration. We define the `parent` and in relation to the `current` node marked with the `*` as we move up the tree.
 
-![rb-delete-case-2](/images/rb-delete-case-2.png)
+![rb-delete-case-2](https://github.com/agl-alexglopez/heap-allocator-workshop/blob/main/images/rb-delete-case-2.png)
 
 *Pictured Above: Case 2 for a Red Black Tree delete. While this illustration has a node with two children that are `Null`, in reality, we just point both fields to the black sentinel that we have waiting at the bottom of the tree.*
 
@@ -70,25 +70,25 @@ Here is Case 1. Case 1 falls through meaning we will go on to check two scenario
 - `OR...`
 - Check Case 3 and fall through to execute case 4
 
-![rb-delete-case-1](/images/rb-delete-case-1.png)
+![rb-delete-case-1](https://github.com/agl-alexglopez/heap-allocator-workshop/blob/main/images/rb-delete-case-1.png)
 
 We will now determine if it necessary to enter Case 2. This should look familiar to the case I demonstrated with the real tree deletion earlier.
 
-![rb-delete-case-2-abstract](/images/rb-delete-case-2-abstract.png)
+![rb-delete-case-2-abstract](https://github.com/agl-alexglopez/heap-allocator-workshop/blob/main/images/rb-delete-case-2-abstract.png)
 
 If we did not enter Case 2, we will determine if we should enter Case 3.
 
-![rb-delete-case-3](/images/rb-delete-case-3.png)
+![rb-delete-case-3](https://github.com/agl-alexglopez/heap-allocator-workshop/blob/main/images/rb-delete-case-3.png)
 
 If we did not enter case 2 we now must execute Case 4, invariant.
 
-![rb-delete-case-4](/images/rb-delete-case-4.png)
+![rb-delete-case-4](https://github.com/agl-alexglopez/heap-allocator-workshop/blob/main/images/rb-delete-case-4.png)
 
 ## Trees in a Heap
 
 The above overview of Red-Black trees is agnostic to specific applications. Because this is a repository focused on heap allocators, specifically, it is helpful to see how the data structure is applied to the heap.
 
-![rbtree-real](/images/rbtree-real.png)
+![rbtree-real](https://github.com/agl-alexglopez/heap-allocator-workshop/blob/main/images/rbtree-real.png)
 
 *Pictured Above: A illustration of a red black tree in the context of a heap allocator.*
 
