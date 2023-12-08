@@ -10,7 +10,7 @@ We begin our allocator with one large pool of memory we have available to the us
 
 We can choose to organize this list by address in memory or by size, with tradeoffs for each approach. Both are attempts to maximize utilization and decrease fragmentation.
 
-![list-bestfit](/images/list-bestfit.png)
+![list-bestfit](https://github.com/agl-alexglopez/heap-allocator-workshop/tree/main/images/list-bestfit.png)
 
 *Pictured Above: A simplified illustration of a doubly linked list of free nodes.*
 
@@ -22,7 +22,7 @@ Here are the key details from the above illustration.
 
 Now that you have the idea of the list in the abstract, here is how it actually appears in memory in a heap allocator.
 
-![list-bestfit-real](/images/list-bestfit-real.png)
+![list-bestfit-real](https://github.com/agl-alexglopez/heap-allocator-workshop/tree/main/images/list-bestfit-real.png)
 
 *Pictured Above: A more chaotic illustration of how the list actually works in memory. The doubly linked list is drawn to the right and the actual nodes they represent are illustrated by the thin white line.*
 
