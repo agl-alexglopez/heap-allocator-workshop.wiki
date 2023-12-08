@@ -10,7 +10,7 @@ We begin our allocator with one large pool of memory we have available to the us
 
 We can choose to organize this list by address in memory or by size, with tradeoffs for each approach. Both are attempts to maximize utilization and decrease fragmentation.
 
-![list-bestfit](https://github.com/agl-alexglopez/heap-allocator-workshop/tree/main/images/list-bestfit.png)
+![list-bestfit](https://github.com/agl-alexglopez/heap-allocator-workshop/blob/main/images/list-bestfit.png)
 
 *Pictured Above: A simplified illustration of a doubly linked list of free nodes.*
 
@@ -22,7 +22,7 @@ Here are the key details from the above illustration.
 
 Now that you have the idea of the list in the abstract, here is how it actually appears in memory in a heap allocator.
 
-![list-bestfit-real](https://github.com/agl-alexglopez/heap-allocator-workshop/tree/main/images/list-bestfit-real.png)
+![list-bestfit-real](https://github.com/agl-alexglopez/heap-allocator-workshop/blob/main/images/list-bestfit-real.png)
 
 *Pictured Above: A more chaotic illustration of how the list actually works in memory. The doubly linked list is drawn to the right and the actual nodes they represent are illustrated by the thin white line.*
 
@@ -32,13 +32,13 @@ As an exercise, think about how this same configuration of nodes would look if t
 
 While the previous doubly linked list will work in many cases and is simple to implement, we can do better. With a strategy called Segregated Fits, we can massively decrease our runtime speed while improving utilization in many cases. When we begin managing our heap, we can decide to make an array of doubly linked lists. There are many ways to organize this array, but one approach is to organize it by increasing size. We can store nodes that fit in a size range for a particular list. For smaller sizes we can choose to maintain a list of one size. However, once we reach a size of 8 bytes, we can start doubling our sizes that serve as the minimum for each list. While I won't go over the details here, this doubling in base 2 allows us to make some interesting optimizations you can check out in the code. Here is the high level scheme of this list of lists.
 
-![list-segregated](https://github.com/agl-alexglopez/heap-allocator-workshop/tree/main/images/list-segregated.png)
+![list-segregated](https://github.com/agl-alexglopez/heap-allocator-workshop/blob/main/images/list-segregated.png)
 
 *Pictured Above: An abstract layout of our lookup table. Notice that the nodes in the actual lists are not sorted. We rely on our loose sorting across all lists and add nodes to the front of each list to speed things up.*
 
 However, this list is somewhat long. There are 20 slots and they start at one byte. This is not practical in the scheme of a heap allocator because our minimum block size we can accommodate or store starts at 32 bytes. So let's take a look at how this scheme actually looks in a heap allocator with properly sized segregated lists.
 
-![list-segregated-real](https://github.com/agl-alexglopez/heap-allocator-workshop/tree/main/images/list-segregated-real.png)
+![list-segregated-real](https://github.com/agl-alexglopez/heap-allocator-workshop/blob/main/images/list-segregated-real.png)
 
 *Pictured Above: The segregated lists that store various block sizes in our heap. Notice that the first four lists increment by 8 because that is the alignment we hold all blocks to for performance.*
 
