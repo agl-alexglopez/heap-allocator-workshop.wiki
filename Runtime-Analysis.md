@@ -35,7 +35,7 @@ Notice also that the default allocator of `libc` is included for comparison whic
 
 ## Inserting and Deleting
 
-To set up a measurement of inserting and deleting into a Red-Black Tree we start by forming a script with 2N allocations and then measure the time to insert N elements, `free()`, and delete N elements, `malloc()` from our tree. Remember, we have now dropped down to the milliseconds level, compared to the seconds level we used when analyzing a doubly linked list allocator. Here are the results across allocators.
+To set up a measurement of inserting and deleting into a heap data structure we start by forming a script with 2N allocations and then measure the time to insert N elements, `free()`, and delete N elements, `malloc()` from our storage. Here are the results across allocators.
 
 ![insert-delete-full](https://github.com/agl-alexglopez/heap-allocator-workshop/blob/main/images/insert-delete-full.png)
 
