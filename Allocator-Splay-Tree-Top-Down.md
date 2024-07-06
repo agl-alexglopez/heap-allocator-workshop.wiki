@@ -17,39 +17,47 @@ Instead, my solution was to remember the best fit on the way down. In this case,
 While I am not happy with the extra traversal in the worst case, consider that it is no worse than the bottom up version. Also, perhaps moving a close fit to the root will benefit us in the future if similar usage patterns continue. Also, when we know a node is in our tree, such as during coalescing, a single topdown pass will find it, remove it, and fix the tree. So we do benefit from the topdown algorithm at times. In fact, the standard splay search is quite short which amazes me that such simple code can yeild such a fast data structure. Here is splay.
 
 ```c
-static struct node *splay( struct node *root, size_t key )
+static struct node *
+splay(struct node *root, size_t key)
 {
-    // Pointers in an array and we can use the symmetric enum and flip it to choose the Left or Right subtree.
-    // Another benefit of our nil node: use it as our helper tree because we don't need its Left Right fields.
+    // Pointers in an array and we can use the symmetric enum and flip it to
+    // choose the Left or Right subtree. Another benefit of our nil node: use it
+    // as our helper tree because we don't need its Left Right fields.
     free_nodes.nil->links[L] = free_nodes.nil;
     free_nodes.nil->links[R] = free_nodes.nil;
-    struct node *left_right_subtrees[2] = { free_nodes.nil, free_nodes.nil };
+    struct node *left_right_subtrees[2] = {free_nodes.nil, free_nodes.nil};
     struct node *finger = NULL;
-    for ( ;; ) {
-        size_t root_size = get_size( root->header );
+    for (;;)
+    {
+        size_t root_size = get_size(root->header);
         enum tree_link link_to_descend = root_size < key;
-        if ( key == root_size || root->links[link_to_descend] == free_nodes.nil ) {
+        if (key == root_size || root->links[link_to_descend] == free_nodes.nil)
+        {
             break;
         }
-        size_t child_size = get_size( root->links[link_to_descend]->header );
+        size_t child_size = get_size(root->links[link_to_descend]->header);
         enum tree_link link_to_descend_from_child = child_size < key;
-        if ( key != child_size && link_to_descend == link_to_descend_from_child ) {
+        if (key != child_size && link_to_descend == link_to_descend_from_child)
+        {
             finger = root->links[link_to_descend];
-            give_parent_subtree( root, link_to_descend, finger->links[!link_to_descend] );
-            give_parent_subtree( finger, !link_to_descend, root );
+            give_parent_subtree(root, link_to_descend,
+                                finger->links[!link_to_descend]);
+            give_parent_subtree(finger, !link_to_descend, root);
             root = finger;
-            if ( root->links[link_to_descend] == free_nodes.nil ) {
+            if (root->links[link_to_descend] == free_nodes.nil)
+            {
                 break;
             }
         }
-        give_parent_subtree( left_right_subtrees[!link_to_descend], link_to_descend, root );
+        give_parent_subtree(left_right_subtrees[!link_to_descend],
+                            link_to_descend, root);
         left_right_subtrees[!link_to_descend] = root;
         root = root->links[link_to_descend];
     }
-    give_parent_subtree( left_right_subtrees[L], R, root->links[L] );
-    give_parent_subtree( left_right_subtrees[R], L, root->links[R] );
-    give_parent_subtree( root, L, free_nodes.nil->links[R] );
-    give_parent_subtree( root, R, free_nodes.nil->links[L] );
+    give_parent_subtree(left_right_subtrees[L], R, root->links[L]);
+    give_parent_subtree(left_right_subtrees[R], L, root->links[R]);
+    give_parent_subtree(root, L, free_nodes.nil->links[R]);
+    give_parent_subtree(root, R, free_nodes.nil->links[L]);
     return root;
 }
 ```

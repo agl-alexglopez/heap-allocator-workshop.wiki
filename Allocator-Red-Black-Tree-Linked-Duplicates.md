@@ -9,12 +9,14 @@ One idea I wanted to try was to take what I learned from the explicit allocator 
 We can create another enum to help. This will make it clear when we are referring to nodes as connections in a linked list and nodes in a tree.
 
 ```c
-// When you see these, know that we are working with a doubly linked list, not a tree.
-typedef enum list_link {
+/// When you see these, know that we are working with a doubly linked list, not
+/// a tree.
+enum list_link
+{
     // (P == PREVIOUS), (N == NEXT)
     P = 0,
     N = 1
-} list_link;
+};
 ```
 
 Then when we access the indices of our links array, we do so with `P` and `N` rather than `L` and `R`. We now just need to know when we have duplicates at a given node in the tree, and where we can find the start of the doubly linked list. My approach is to use an extra field in my struct to find the first node in the doubly linked list.
@@ -43,31 +45,39 @@ struct duplicate_node
 Over the course of an allocator there are many free blocks of the same size that arise and cannot be coalesced because they are not directly next to one another. When coalescing left and right, we may still have a uniquely sized node to delete, resulting in the normal O(lgN) deletion operations. However, if the block that we coalesce is a duplicate, we are garunteed O(1) time to absorb and free the node from the doubly linked list. Here is one of the core functions for coalescing that shows just how easy it is with the help of our enum to switch between referring to nodes as nodes in a tree and links in a list.
 
 ```c
-static struct rb_node *free_coalesced_node( void *to_coalesce )
+static struct rb_node *
+free_coalesced_node(void *to_coalesce)
 {
     struct rb_node *tree_node = to_coalesce;
     // Quick return if we just have a standard deletion.
-    if ( tree_node->list_start == free_nodes.list_tail ) {
-        return delete_rb_node( tree_node );
+    if (tree_node->list_start == free_nodes.list_tail)
+    {
+        return delete_rb_node(tree_node);
     }
 
     struct duplicate_node *list_node = to_coalesce;
-    // to_coalesce is the head of a doubly linked list. Remove and make a new head.
-    if ( tree_node->parent ) {
-        remove_head( tree_node );
-
-        // to_coalesce is next after the head and needs special attention due to list_start field.
-    } else if ( list_node->links[P]->list_start == to_coalesce ) {
+    // to_coalesce is the head of a doubly linked list. Remove and make a new
+    // head.
+    if (tree_node->parent)
+    {
+        remove_head(tree_node);
+    }
+    // to_coalesce is next after the head and needs special attention due to
+    // list_start field.
+    else if (list_node->links[P]->list_start == to_coalesce)
+    {
         tree_node = (struct rb_node *)list_node->links[P];
         tree_node->list_start = list_node->links[N];
         list_node->links[N]->links[P] = list_node->links[P];
-
-        // Finally the simple invariant case of the node being in middle or end of list.
-    } else {
+    }
+    // Finally the simple invariant case of the node being in middle or end
+    // of list.
+    else
+    {
         list_node->links[P]->links[N] = list_node->links[N];
         list_node->links[N]->links[P] = list_node->links[P];
     }
-    free_nodes.total--;
+    --free_nodes.total;
     return to_coalesce;
 }
 ```

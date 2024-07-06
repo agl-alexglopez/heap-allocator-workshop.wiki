@@ -5,12 +5,13 @@ The downside to the CLRS implementation of a Red Black Tree is that there are ma
 The traditional red-black node in the context of a heap allocator could look something like this.
 
 ```c
-typedef struct rb_node {
+struct rb_node 
+{
     header header;
     struct rb_node *parent;
     struct rb_node *left;
     struct rb_node *right;
-}rb_node;
+};
 ```
 
 If we use an array for the left and right fields in the struct and pair that with smart use of an enum, we can do some clever tricks to unify left and right cases to simple logic points in the code. Here is the new setup.
@@ -37,11 +38,15 @@ enum tree_link
 With this new approach, your traditional search function in a binary tree can look slightly more elegant, in my opinion.
 
 ```c
-rb_node *find_node_size(size_t key) {
+rb_node *
+find_node_size(size_t key) 
+{
     rb_node *current = tree_root;
-    while(current != black_sentinel) {
+    while(current != black_sentinel) 
+    {
         size_t cur_size = get_size(current->header);
-        if (key == cur_size) {
+        if (key == cur_size) 
+        {
             return current;
         }
         // Idiom for choosing direction. LEFT(0), RIGHT(1);
@@ -54,19 +59,27 @@ rb_node *find_node_size(size_t key) {
 This might not look like much but the saving grow substantially with more complex functions. Here is the CLRS left rotation function. We also have to write the right rotation function as a perfect mirror for left and right.
 
 ```c
-void left_rotate(rb_node *current) {
+void 
+left_rotate(rb_node *current) 
+{
     rb_node *right_child = current->right;
     current->right = right_child->left;
-    if (right_child->left != tree.black_nil) {
+    if (right_child->left != tree.black_nil) 
+    {
         right_child->left->parent = current;
     }
     right_child->parent = current->parent;
     // Take care of the root edgecase and find where the parent is in relation to current.
-    if (current->parent == tree.black_nil) {
+    if (current->parent == tree.black_nil) 
+    {
         tree.root = right_child;
-    } else if (current == current->parent->left) {
+    } 
+    else if (current == current->parent->left) 
+    {
         current->parent->left = right_child;
-    } else {
+    } 
+    else 
+    {
         current->parent->right = right_child;
     }
     right_child->left = current;
@@ -77,16 +90,22 @@ void left_rotate(rb_node *current) {
 Now, use some clever naming and the `tree_link` type and you can unify both rotation functions into one.
 
 ```c
-void rotate(rb_node *current, tree_link rotation) {
+void 
+rotate(rb_node *current, tree_link rotation) 
+{
     rb_node *child = current->links[!rotation];
     current->links[!rotation] = child->links[rotation];
-    if (child->links[rotation] != tree.black_nil) {
+    if (child->links[rotation] != tree.black_nil) 
+    {
         child->links[rotation]->parent = current;
     }
     child->parent = current->parent;
-    if (current->parent == tree.black_nil) {
+    if (current->parent == tree.black_nil) 
+    {
         tree.root = child;
-    } else {
+    } 
+    else 
+    {
         // True == 1 == R, otherwise False == 0 == L
         current->parent->links[current->parent->links[R] == current] = child;
     }
@@ -100,41 +119,52 @@ How much more clear and readable this is may be a matter up for debate, but we c
 Here is the CLRS version.
 
 ```c
-void fix_rb_insert(rb_node *current) {
-    while(extract_color(current->parent->header) == RED) {
-        if (current->parent == current->parent->parent->left) {
-            rb_node *uncle = current->parent->parent->right;
-            if (get_color(uncle->header) == RED) {
+static void
+fix_rb_insert(struct rb_node *current)
+{
+    while (get_color(current->parent->header) == RED)
+    {
+        if (current->parent == current->parent->parent->left)
+        {
+            struct rb_node *uncle = current->parent->parent->right;
+            if (get_color(uncle->header) == RED)
+            {
                 paint_node(current->parent, BLACK);
                 paint_node(uncle, BLACK);
                 paint_node(current->parent->parent, RED);
                 current = current->parent->parent;
-            } else {  // uncle is BLACK
-                if (current == current->parent->right) {
-                    current = current->parent;
-                    left_rotate(current);
-                }
-                paint_node(current->parent, BLACK);
-                paint_node(current->parent->parent, RED);
-                right_rotate(current->parent->parent);
+                continue;
             }
-        } else {
-            rb_node *uncle = current->parent->parent->left;
-            if (get_color(uncle->header) == RED) {
-                paint_node(current->parent, BLACK);
-                paint_node(uncle, BLACK);
-                paint_node(current->parent->parent, RED);
-                current = current->parent->parent;
-            } else {  // uncle is BLACK
-                if (current == current->parent->left) {
-                    current = current->parent;
-                    right_rotate(current);
-                }
-                paint_node(current->parent, BLACK);
-                paint_node(current->parent->parent, RED);
-                left_rotate(current->parent->parent);
+            // Uncle is black
+            if (current == current->parent->right)
+            {
+                current = current->parent;
+                left_rotate(current);
             }
+            paint_node(current->parent, BLACK);
+            paint_node(current->parent->parent, RED);
+            right_rotate(current->parent->parent);
+            continue;
         }
+        // Symmetric case
+        struct rb_node *uncle = current->parent->parent->left;
+        if (get_color(uncle->header) == RED)
+        {
+            paint_node(current->parent, BLACK);
+            paint_node(uncle, BLACK);
+            paint_node(current->parent->parent, RED);
+            current = current->parent->parent;
+            continue;
+        }
+        // Uncle is black
+        if (current == current->parent->left)
+        {
+            current = current->parent;
+            right_rotate(current);
+        }
+        paint_node(current->parent, BLACK);
+        paint_node(current->parent->parent, RED);
+        left_rotate(current->parent->parent);
     }
     paint_node(tree.root, BLACK);
 }
@@ -143,25 +173,32 @@ void fix_rb_insert(rb_node *current) {
 Here is the unified version.
 
 ```c
-void fix_rb_insert(rb_node *current) {
-    while(extract_color(current->parent->header) == RED) {
-        // Store the link from ancestor to parent. True == 1 == R, otherwise False == 0 == L
-        tree_link symmetric_case = current->parent->parent->links[R] == current->parent;
-        rb_node *aunt = current->parent->parent->links[!symmetric_case];
-        if (get_color(aunt->header) == RED) {
+static void
+fix_rb_insert(struct rb_node *current)
+{
+    while (get_color(current->parent->header) == RED)
+    {
+        // Store the link from ancestor to parent. True == 1 == R, otherwise
+        // False == 0 == L
+        enum tree_link symmetric_case
+            = current->parent->parent->links[R] == current->parent;
+        struct rb_node *aunt = current->parent->parent->links[!symmetric_case];
+        if (get_color(aunt->header) == RED)
+        {
             paint_node(aunt, BLACK);
             paint_node(current->parent, BLACK);
             paint_node(current->parent->parent, RED);
             current = current->parent->parent;
-        } else {
-            if (current == current->parent->links[!symmetric_case]) {
-                current = current->parent;
-                rotate(current, symmetric_case);
-            }
-            paint_node(current->parent, BLACK);
-            paint_node(current->parent->parent, RED);
-            rotate(current->parent->parent, !symmetric_case);
+            continue;
         }
+        if (current == current->parent->links[!symmetric_case])
+        {
+            current = current->parent;
+            rotate(current, symmetric_case);
+        }
+        paint_node(current->parent, BLACK);
+        paint_node(current->parent->parent, RED);
+        rotate(current->parent->parent, !symmetric_case);
     }
     paint_node(tree.root, BLACK);
 }

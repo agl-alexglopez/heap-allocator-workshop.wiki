@@ -45,42 +45,56 @@ We also maintain a doubly linked list of duplicate nodes of the same size. Splay
 To see what I mean regarding left and right cases, here is the entire core logic of a splay tree distilled to one code path with no left and right cases needed.
 
 ```c
-static void splay( struct node *cur, struct path_slice p )
+static void
+splay(struct node *cur, struct path_slice p)
 {
-    while ( p.len >= 3 && p.nodes[p.len - 2] != free_nodes.nil ) {
+    while (p.len >= 3 && p.nodes[p.len - 2] != free_nodes.nil)
+    {
         struct node *gparent = p.nodes[p.len - 3];
         struct node *parent = p.nodes[p.len - 2];
-        if ( gparent == free_nodes.nil ) {
-            // Zig or Zag rotates in the opposite direction of the child relationship.
-            rotate( !( parent->links[R] == cur ), parent, ( struct path_slice ){ p.nodes, p.len - 1 } );
+        if (gparent == free_nodes.nil)
+        {
+            // Zig or Zag rotates in the opposite direction of the child
+            // relationship.
+            rotate(!(parent->links[R] == cur), parent,
+                   (struct path_slice){p.nodes, p.len - 1});
             p.nodes[p.len - 2] = cur;
             --p.len;
             continue;
         }
         enum tree_link parent_to_cur_link = cur == parent->links[R];
         enum tree_link gparent_to_parent_link = parent == gparent->links[R];
-        // The Zag-Zag and Zig-Zig cases are symmetrical and easily united into a case of a direction and opposite.
-        if ( parent_to_cur_link == gparent_to_parent_link ) {
-            // The choice of enum is arbitrary here because they are either both L or both R.
-            rotate( !parent_to_cur_link, gparent, ( struct path_slice ){ p.nodes, p.len - 2 } );
+        // The Zag-Zag and Zig-Zig cases are symmetrical and easily united into
+        // a case of a direction and opposite.
+        if (parent_to_cur_link == gparent_to_parent_link)
+        {
+            // The choice of enum is arbitrary here because they are either both
+            // L or both R.
+            rotate(!parent_to_cur_link, gparent,
+                   (struct path_slice){p.nodes, p.len - 2});
             p.nodes[p.len - 3] = parent;
             p.nodes[p.len - 2] = cur;
-            rotate( !parent_to_cur_link, parent, ( struct path_slice ){ p.nodes, p.len - 2 } );
+            rotate(!parent_to_cur_link, parent,
+                   (struct path_slice){p.nodes, p.len - 2});
             p.nodes[p.len - 3] = cur;
             p.len -= 2;
             continue;
         }
-        // We unite Zig-Zag and Zag-Zig branches by abstracting links. Here is one of the two symmetric cases.
+        // We unite Zig-Zag and Zag-Zig branches by abstracting links.
+        // Here is one of the two symmetric cases.
         // | gparent            gparent                      current       |
         // |      \                   \                     /       \      |
         // |       parent  ->         current    ->   gparent       parent |
         // |      /                          \                             |
         // | current                         parent                        |
-        // We want the parent-child link to rotate the same direction as the grandparent-parent link.
-        // Then the gparent-rotatedchild link should rotate the same direction as the original parent-child.
-        rotate( gparent_to_parent_link, parent, ( struct path_slice ){ p.nodes, p.len - 1 } );
+        // We want the parent-child link to rotate the same direction as the
+        // grandparent-parent link. Then the gparent-rotatedchild link should
+        // rotate the same direction as the original parent-child.
+        rotate(gparent_to_parent_link, parent,
+               (struct path_slice){p.nodes, p.len - 1});
         p.nodes[p.len - 2] = cur;
-        rotate( parent_to_cur_link, gparent, ( struct path_slice ){ p.nodes, p.len - 2 } );
+        rotate(parent_to_cur_link, gparent,
+               (struct path_slice){p.nodes, p.len - 2});
         p.nodes[p.len - 3] = cur;
         p.len -= 2;
     }

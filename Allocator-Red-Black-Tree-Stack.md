@@ -67,32 +67,40 @@ Here is a function that utilizes all of these types to help make these ideas a r
 This function executes whenever we begin our coalescing operation on `free()` and `realloc()`. You can observe that when we encounter a duplicate our logic is slightly more complex than a simple doubly linked list with a head and tail, but we do not exceed O(1) in our time complexity of freeing a duplicate from the list. This also allows us to avoid fixups when coalescing duplicates, as discussed earlier. If you want to see how we handle the more complex case of coalescing the tree node that serves as the head of our linked list of duplicates, please see the code.
 
 ```c
-static void *free_coalesced_node( void *to_coalesce )
+static void *
+free_coalesced_node(void *to_coalesce)
 {
     struct rb_node *tree_node = to_coalesce;
     // Go find and fix the node the normal way if it is unique.
-    if ( tree_node->list_start == free_nodes.list_tail ) {
-        return find_best_fit( get_size( tree_node->header ) );
+    if (tree_node->list_start == free_nodes.list_tail)
+    {
+        return find_best_fit(get_size(tree_node->header));
     }
     struct duplicate_node *list_node = to_coalesce;
     struct rb_node *lft_tree_node = tree_node->links[L];
-
-    // Coalescing the first node in linked list. Dummy head, aka lft_tree_node, is to the left.
-    if ( lft_tree_node != free_nodes.black_nil && lft_tree_node->list_start == to_coalesce ) {
+    // Coalescing the first node in linked list. Dummy head, aka lft_tree_node,
+    // is to the left.
+    if (lft_tree_node != free_nodes.black_nil
+        && lft_tree_node->list_start == to_coalesce)
+    {
         list_node->links[N]->parent = list_node->parent;
         lft_tree_node->list_start = list_node->links[N];
         list_node->links[N]->links[P] = list_node->links[P];
-
-        // All nodes besides the tree node head and the first duplicate node have parent set to NULL.
-    } else if ( NULL == list_node->parent ) {
+    }
+    // All nodes besides the tree node head and the first duplicate node
+    // have parent set to NULL.
+    else if (NULL == list_node->parent)
+    {
         list_node->links[P]->links[N] = list_node->links[N];
         list_node->links[N]->links[P] = list_node->links[P];
-
-        // Coalesce head of a doubly linked list in the tree. Remove and make a new head.
-    } else {
-        remove_head( tree_node, lft_tree_node, tree_node->links[R] );
     }
-    free_nodes.total--;
+    // Coalesce head of a doubly linked list in the tree. Remove and make a
+    // new head.
+    else
+    {
+        remove_head(tree_node, lft_tree_node, tree_node->links[R]);
+    }
+    --free_nodes.total;
     return to_coalesce;
 }
 ```
